@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Levi Interiors - Attendance Pro</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(180deg,#eef2ff,#ffffff);
+padding:18px;
+padding-bottom:100px;
+color:#111827;
+}
+
+.wrap{
+max-width:760px;
+margin:auto;
+}
+
+.topcard{
+background:#fff;
+padding:22px;
+border-radius:24px;
+box-shadow:0 10px 24px rgba(0,0,0,.08);
+margin-bottom:16px;
+text-align:center;
+}
+
+.logo{
+width:82px;
+height:82px;
+border-radius:20px;
+object-fit:cover;
+padding:4px;
+background:#2563eb;
+margin-bottom:10px;
+}
+
+h1{
+font-size:28px;
+margin-bottom:6px;
+}
+
+.sub{
+font-size:14px;
+color:#6b7280;
+}
+
+.card{
+background:#fff;
+padding:16px;
+border-radius:22px;
+box-shadow:0 8px 20px rgba(0,0,0,.07);
+margin-bottom:14px;
+}
+
+input{
+width:100%;
+padding:14px;
+border:none;
+border-radius:16px;
+background:#f3f4f6;
+font-size:15px;
+margin-bottom:12px;
+}
+
+.filter{
+display:flex;
+gap:8px;
+overflow:auto;
+margin-bottom:14px;
+}
+
+.filter button{
+border:none;
+padding:12px 14px;
+border-radius:14px;
+background:#e5e7eb;
+font-weight:700;
+cursor:pointer;
+white-space:nowrap;
+}
+
+.filter .active{
+background:#5b5cf0;
+color:#fff;
+}
+
+.row{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-bottom:14px;
+}
+
+.btn{
+border:none;
+padding:12px 14px;
+border-radius:14px;
+cursor:pointer;
+font-weight:700;
+color:#fff;
+}
+
+.blue{background:#5b5cf0;}
+.green{background:#16a34a;}
+
+.small{
+font-size:13px;
+color:#6b7280;
+line-height:1.6;
+margin-top:8px;
+}
+
+.big{
+font-size:20px;
+font-weight:700;
+}
+
+.bottomnav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#fff;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+box-shadow:0 -4px 14px rgba(0,0,0,.08);
+}
+
+.bottomnav button{
+background:none;
+border:none;
+padding:12px 4px;
+font-size:13px;
+color:#6b7280;
+cursor:pointer;
+}
+
+.bottomnav .active{
+color:#5b5cf0;
+font-weight:700;
+}
+
+/* ================= PRO PRINT PDF ================= */
+@media print{
+
+@page{
+size:A4 portrait;
+margin:8mm;
+}
+
+body{
+background:#fff !important;
+padding:0 !important;
+color:#000;
+font-size:11px;
+}
+
+.topcard{
+box-shadow:none !important;
+border:1px solid #ddd;
+padding:10px !important;
+margin-bottom:8px !important;
+border-radius:8px !important;
+text-align:center;
+page-break-inside:avoid;
+}
+
+.logo{
+width:55px !important;
+height:55px !important;
+margin-bottom:4px !important;
+}
+
+h1{
+font-size:20px !important;
+margin:2px 0 !important;
+}
+
+.sub{
+font-size:11px !important;
+color:#000 !important;
+}
+
+.wrap{
+max-width:100% !important;
+padding:0 !important;
+margin:0 !important;
+}
+
+input,.filter,.row,.bottomnav,button{
+display:none !important;
+}
+
+.card{
+box-shadow:none !important;
+border:1px solid #dcdcdc !important;
+border-radius:6px !important;
+padding:7px !important;
+margin-bottom:5px !important;
+page-break-inside:avoid;
+}
+
+.big{
+font-size:15px !important;
+font-weight:700;
+}
+
+.small{
+font-size:10px !important;
+line-height:1.35 !important;
+color:#000 !important;
+}
+
+#list::before{
+content:"Attendance Report";
+display:block;
+font-size:16px;
+font-weight:700;
+margin:6px 0;
+}
+
+#list::after{
+content:"Levi Interiors • Generated Report";
+display:block;
+margin-top:10px;
+padding-top:5px;
+border-top:1px solid #ccc;
+font-size:10px;
+text-align:center;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<div class="topcard">
+<img src="https://i.imgur.com/284Ol04.jpeg" class="logo">
+<h1>Attendance Pro</h1>
+<div class="sub">All Staff + Search Report</div>
+</div>
+
+<input id="search" placeholder="Search Staff Name..." onkeyup="renderReport()">
+
+<div class="filter">
+<button class="active" onclick="setFilter('today',this)">Today</button>
+<button onclick="setFilter('week',this)">Week</button>
+<button onclick="setFilter('lastweek',this)">Last Week</button>
+<button onclick="setFilter('month',this)">Month</button>
+<button onclick="setFilter('lastmonth',this)">Last Month</button>
+<button onclick="setFilter('all',this)">All</button>
+</div>
+
+<div class="row">
+<button class="btn blue" onclick="downloadPDF()">📄 PDF</button>
+<button class="btn green" onclick="downloadExcel()">📊 Excel</button>
+</div>
+
+<div id="list"></div>
+
+</div>
+
+<div class="bottomnav">
+<button onclick="location.href='index.html'">🏠<br>Home</button>
+<button onclick="location.href='staff.html'">👥<br>Staff</button>
+<button class="active">📋<br>Attend</button>
+<button onclick="location.href='finance.html'">💰<br>Finance</button>
+</div>
+
+<script>
+const API="https://levi-api-zhbu.onrender.com";
+
+let staff=[];
+let attendance=[];
+let currentFilter="today";
+let exportRows=[];
+
+/* LOAD */
+async function loadAll(){
+
+let s=await fetch(API+"/staff");
+let sd=await s.json();
+staff=sd.data||[];
+
+let a=await fetch(API+"/attendance");
+let ad=await a.json();
+attendance=ad.data||[];
+
+renderReport();
+}
+
+/* FILTER */
+function setFilter(type,btn){
+
+currentFilter=type;
+
+document.querySelectorAll(".filter button")
+.forEach(x=>x.classList.remove("active"));
+
+btn.classList.add("active");
+
+renderReport();
+}
+
+/* MAIN */
+function renderReport(){
+
+let q=search.value.toLowerCase().trim();
+let html="";
+exportRows=[];
+
+let selectedStaff=staff.filter(x=>
+!q || (x.name||"").toLowerCase().includes(q)
+);
+
+selectedStaff.forEach(emp=>{
+
+let rows=attendance.filter(x=>
+x.staffId===emp._id && matchFilter(x.date)
+);
+
+let present=rows.length;
+let totalDays=getTotalDays();
+let absent=totalDays-present;
+
+html+=`
+<div class="card">
+<div class="big">${emp.name}</div>
+<div class="small">
+📱 ${emp.mobile}<br>
+🟢 Present: ${present}<br>
+❌ Absent: ${absent}
+</div>
+</div>
+`;
+
+rows.forEach(r=>{
+
+html+=`
+<div class="card">
+<b>${r.date}</b>
+<div class="small">
+🟢 In: ${r.checkIn||"-"}<br>
+🔴 Out: ${r.checkOut||"-"}<br>
+📍 ${r.location||"-"}
+</div>
+</div>
+`;
+
+exportRows.push({
+name:emp.name,
+mobile:emp.mobile,
+date:r.date,
+checkIn:r.checkIn||"",
+checkOut:r.checkOut||"",
+location:r.location||""
+});
+
+});
+
+});
+
+list.innerHTML=html || `<div class="card">No Records</div>`;
+}
+
+/* DATE FILTER */
+function matchFilter(date){
+
+let d=new Date(date);
+let now=new Date();
+
+if(currentFilter==="all") return true;
+
+if(currentFilter==="today"){
+return date===now.toISOString().split("T")[0];
+}
+
+if(currentFilter==="week"){
+let diff=(now-d)/(1000*60*60*24);
+return diff<=7;
+}
+
+if(currentFilter==="lastweek"){
+let start=new Date(now);
+start.setDate(now.getDate()-14);
+
+let end=new Date(now);
+end.setDate(now.getDate()-7);
+
+return d>=start && d<=end;
+}
+
+if(currentFilter==="month"){
+return d.getMonth()===now.getMonth() &&
+d.getFullYear()===now.getFullYear();
+}
+
+if(currentFilter==="lastmonth"){
+let prev=new Date(now);
+prev.setMonth(now.getMonth()-1);
+
+return d.getMonth()===prev.getMonth() &&
+d.getFullYear()===prev.getFullYear();
+}
+
+return true;
+}
+
+/* TOTAL DAYS */
+function getTotalDays(){
+
+if(currentFilter==="today") return 1;
+if(currentFilter==="week") return 7;
+if(currentFilter==="lastweek") return 7;
+
+if(currentFilter==="month"){
+let now=new Date();
+return new Date(
+now.getFullYear(),
+now.getMonth()+1,
+0
+).getDate();
+}
+
+if(currentFilter==="lastmonth"){
+let now=new Date();
+return new Date(
+now.getFullYear(),
+now.getMonth(),
+0
+).getDate();
+}
+
+return 0;
+}
+
+/* PDF */
+function downloadPDF(){
+window.print();
+}
+
+/* EXCEL */
+function downloadExcel(){
+
+if(exportRows.length===0){
+alert("No Data");
+return;
+}
+
+let csv="Name,Mobile,Date,CheckIn,CheckOut,Location\n";
+
+exportRows.forEach(x=>{
+csv += `"${x.name}","${x.mobile}","${x.date}","${x.checkIn}","${x.checkOut}","${x.location}"\n`;
+});
+
+let blob=new Blob(["\ufeff"+csv],{
+type:"application/vnd.ms-excel"
+});
+
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+a.href=url;
+a.download="attendance.xls";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+
+URL.revokeObjectURL(url);
+}
+
+loadAll();
+</script>
+
+</body>
+</html>

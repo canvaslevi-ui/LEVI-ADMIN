@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Levi Interiors - Request Center</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(180deg,#eef2ff,#ffffff);
+padding:18px;
+padding-bottom:100px;
+color:#111827;
+}
+
+.wrap{
+max-width:760px;
+margin:auto;
+}
+
+.topcard,.card,.mini{
+background:#fff;
+border-radius:22px;
+box-shadow:0 8px 20px rgba(0,0,0,.07);
+}
+
+.topcard{
+padding:22px;
+text-align:center;
+margin-bottom:16px;
+}
+
+.logo{
+width:82px;
+height:82px;
+border-radius:20px;
+object-fit:cover;
+padding:4px;
+background:#2563eb;
+margin-bottom:10px;
+}
+
+h1{
+font-size:28px;
+margin-bottom:6px;
+}
+
+.sub{
+font-size:14px;
+color:#6b7280;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin-bottom:14px;
+}
+
+.mini{
+padding:14px;
+text-align:center;
+}
+
+.big{
+font-size:22px;
+font-weight:700;
+}
+
+.small{
+font-size:13px;
+color:#6b7280;
+line-height:1.6;
+margin-top:6px;
+}
+
+.card{
+padding:16px;
+margin-bottom:14px;
+}
+
+.tabs{
+display:flex;
+gap:8px;
+margin-bottom:14px;
+}
+
+.tabs button{
+flex:1;
+border:none;
+padding:12px;
+border-radius:14px;
+background:#e5e7eb;
+font-weight:700;
+cursor:pointer;
+}
+
+.tabs .active{
+background:#5b5cf0;
+color:#fff;
+}
+
+input{
+width:100%;
+padding:12px;
+border:none;
+border-radius:14px;
+background:#f3f4f6;
+font-size:15px;
+margin-bottom:12px;
+}
+
+.row{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.btn{
+border:none;
+padding:10px 12px;
+border-radius:14px;
+cursor:pointer;
+font-weight:700;
+color:#fff;
+flex:1;
+font-size:14px;
+}
+
+.green{background:#16a34a;}
+.blue{background:#5b5cf0;}
+.orange{background:#f59e0b;}
+.red{background:#ef4444;}
+
+.badge{
+display:inline-block;
+padding:6px 10px;
+border-radius:999px;
+font-size:12px;
+font-weight:700;
+margin-top:8px;
+background:#fef3c7;
+color:#92400e;
+}
+
+.bottomnav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#fff;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+box-shadow:0 -4px 14px rgba(0,0,0,.08);
+}
+
+.bottomnav button{
+background:none;
+border:none;
+padding:12px 4px;
+font-size:13px;
+color:#6b7280;
+cursor:pointer;
+}
+
+.bottomnav .active{
+color:#5b5cf0;
+font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<div class="topcard">
+<img src="https://i.imgur.com/284Ol04.jpeg" class="logo">
+<h1>Request Center</h1>
+<div class="sub">Payment + Leave Requests</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="grid">
+<div class="mini">
+<div class="big" id="totalReq">0</div>
+<div class="small">Total Requests</div>
+</div>
+
+<div class="mini">
+<div class="big" id="pendingReq">0</div>
+<div class="small">Pending</div>
+</div>
+
+<div class="mini">
+<div class="big" id="paidReq">0</div>
+<div class="small">Approved</div>
+</div>
+
+<div class="mini">
+<div class="big" id="rejectReq">0</div>
+<div class="small">Rejected</div>
+</div>
+</div>
+
+<div class="card">
+<input id="search" placeholder="Search Staff Name..." onkeyup="renderList()">
+
+<div class="tabs">
+<button id="payTab" class="active" onclick="switchTab('payment')">💰 Payment</button>
+<button id="leaveTab" onclick="switchTab('leave')">🌴 Leave</button>
+</div>
+</div>
+
+<div id="list"></div>
+
+</div>
+
+<div class="bottomnav">
+<button onclick="location.href='index.html'">🏠<br>Home</button>
+<button onclick="location.href='staff.html'">👥<br>Staff</button>
+<button onclick="location.href='attendance.html'">📋<br>Attend</button>
+<button class="active">📨<br>Request</button>
+</div>
+
+<script>
+const API="https://levi-api-zhbu.onrender.com";
+
+let staff=[];
+let payments=[];
+let leaves=[];
+let currentTab="payment";
+
+/* START */
+async function init(){
+
+let s=await fetch(API+"/staff");
+let sd=await s.json();
+staff=sd.data||[];
+
+let p=await fetch(API+"/payment");
+let pd=await p.json();
+payments=pd.data||[];
+
+let l=await fetch(API+"/leave");
+let ld=await l.json();
+leaves=ld.data||[];
+
+dashboard();
+renderList();
+}
+
+/* DASHBOARD */
+function dashboard(){
+
+let total=payments.length + leaves.length;
+
+let pending=
+payments.filter(x=>x.status==="pending").length +
+leaves.filter(x=>x.status==="pending").length;
+
+let approved=
+payments.filter(x=>x.status==="paid").length +
+leaves.filter(x=>x.status==="approved").length;
+
+let rejected=
+payments.filter(x=>x.status==="rejected").length +
+leaves.filter(x=>x.status==="rejected").length;
+
+totalReq.innerText=total;
+pendingReq.innerText=pending;
+paidReq.innerText=approved;
+rejectReq.innerText=rejected;
+}
+
+/* TAB */
+function switchTab(type){
+
+currentTab=type;
+
+payTab.classList.remove("active");
+leaveTab.classList.remove("active");
+
+if(type==="payment") payTab.classList.add("active");
+if(type==="leave") leaveTab.classList.add("active");
+
+renderList();
+}
+
+/* LIST */
+function renderList(){
+
+let q=search.value.toLowerCase();
+let html="";
+
+if(currentTab==="payment"){
+
+payments
+.filter(x=>x.status==="pending")
+.forEach(x=>{
+
+let emp=staff.find(a=>a._id===x.staffId);
+if(!emp) return;
+
+if(q && !emp.name.toLowerCase().includes(q)) return;
+
+html+=`
+<div class="card">
+
+<div class="big">${emp.name}</div>
+
+<div class="small">
+📱 ${emp.mobile}<br>
+Requested: ₹${x.amount}<br>
+📝 ${x.reason||"-"}<br>
+📅 ${new Date(x.createdAt).toLocaleDateString("en-IN")}
+</div>
+
+<span class="badge">Pending</span>
+
+<input id="amt_${x._id}" value="${x.amount}" placeholder="Edit Amount">
+
+<div class="row">
+<button class="btn green" onclick="approvePay('${x._id}','Cash')">Cash</button>
+<button class="btn blue" onclick="approvePay('${x._id}','Online')">Online</button>
+<button class="btn orange" onclick="approvePay('${x._id}','UPI')">UPI</button>
+<button class="btn red" onclick="rejectPay('${x._id}')">Reject</button>
+</div>
+
+</div>
+`;
+});
+
+}else{
+
+leaves
+.filter(x=>x.status==="pending")
+.forEach(x=>{
+
+let emp=staff.find(a=>a._id===x.staffId);
+if(!emp) return;
+
+if(q && !emp.name.toLowerCase().includes(q)) return;
+
+html+=`
+<div class="card">
+
+<div class="big">${emp.name}</div>
+
+<div class="small">
+📱 ${emp.mobile}<br>
+📅 From: ${x.from}<br>
+📅 To: ${x.to}<br>
+📝 ${x.reason||"-"}
+</div>
+
+<span class="badge">Pending</span>
+
+<div class="row">
+<button class="btn green" onclick="approveLeave('${x._id}')">Approve</button>
+<button class="btn red" onclick="rejectLeave('${x._id}')">Reject</button>
+</div>
+
+</div>
+`;
+});
+
+}
+
+list.innerHTML=html || `<div class="card">No Pending Requests</div>`;
+}
+
+/* PAYMENT */
+async function approvePay(id,type){
+
+let amt=document.getElementById("amt_"+id).value;
+
+await fetch(API+"/payment/"+id,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+status:"paid",
+amount:Number(amt),
+payType:type,
+approvedBy:"Admin"
+})
+});
+
+init();
+}
+
+async function rejectPay(id){
+
+await fetch(API+"/payment/"+id,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+status:"rejected"
+})
+});
+
+init();
+}
+
+/* LEAVE */
+async function approveLeave(id){
+
+await fetch(API+"/leave/"+id,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+status:"approved"
+})
+});
+
+init();
+}
+
+async function rejectLeave(id){
+
+await fetch(API+"/leave/"+id,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+status:"rejected"
+})
+});
+
+init();
+}
+
+init();
+</script>
+
+</body>
+</html>

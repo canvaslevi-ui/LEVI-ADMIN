@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Levi Interiors - Settings</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(180deg,#eef2ff,#ffffff);
+padding:18px;
+padding-bottom:100px;
+color:#111827;
+}
+
+.wrap{
+max-width:760px;
+margin:auto;
+}
+
+.topcard,.card{
+background:#fff;
+border-radius:22px;
+box-shadow:0 8px 20px rgba(0,0,0,.07);
+}
+
+.topcard{
+padding:22px;
+text-align:center;
+margin-bottom:16px;
+}
+
+.logo{
+width:82px;
+height:82px;
+border-radius:20px;
+object-fit:cover;
+padding:4px;
+background:#2563eb;
+margin-bottom:10px;
+}
+
+h1{
+font-size:28px;
+margin-bottom:6px;
+}
+
+.sub{
+font-size:14px;
+color:#6b7280;
+}
+
+.card{
+padding:16px;
+margin-bottom:14px;
+}
+
+.title{
+font-size:18px;
+font-weight:700;
+margin-bottom:12px;
+}
+
+input,select{
+width:100%;
+padding:14px;
+border:none;
+border-radius:14px;
+background:#f3f4f6;
+font-size:15px;
+margin-bottom:10px;
+}
+
+.row{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+
+.btn{
+border:none;
+padding:12px 14px;
+border-radius:14px;
+cursor:pointer;
+font-weight:700;
+color:#fff;
+flex:1;
+}
+
+.blue{background:#5b5cf0;}
+.green{background:#16a34a;}
+.orange{background:#f59e0b;}
+.red{background:#ef4444;}
+
+.switch{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px 0;
+border-bottom:1px solid #eee;
+font-size:15px;
+}
+
+.switch:last-child{
+border-bottom:none;
+}
+
+.switch input{
+width:22px;
+height:22px;
+margin:0;
+}
+
+.small{
+font-size:13px;
+color:#6b7280;
+line-height:1.6;
+margin-top:6px;
+}
+
+.bottomnav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#fff;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+box-shadow:0 -4px 14px rgba(0,0,0,.08);
+}
+
+.bottomnav button{
+background:none;
+border:none;
+padding:12px 4px;
+font-size:13px;
+color:#6b7280;
+cursor:pointer;
+}
+
+.bottomnav .active{
+color:#5b5cf0;
+font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<div class="topcard">
+<img src="https://i.imgur.com/284Ol04.jpeg" class="logo">
+<h1>Settings</h1>
+<div class="sub">System Control Panel</div>
+</div>
+
+<!-- COMPANY -->
+<div class="card">
+<div class="title">🏢 Company Settings</div>
+
+<input id="companyName" placeholder="Company Name" value="Levi Interiors">
+<input id="ownerName" placeholder="Owner Name">
+<input id="phone" placeholder="Phone Number">
+<input id="address" placeholder="Office Address">
+
+<button class="btn blue" onclick="saveSettings()">Save Company</button>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="card">
+<div class="title">📋 Attendance Settings</div>
+
+<input id="startTime" placeholder="Office Start Time (9:00 AM)">
+<input id="lateTime" placeholder="Late After (9:30 AM)">
+<input id="radius" placeholder="Work Radius Meter (200)">
+
+<button class="btn green" onclick="saveSettings()">Save Attendance</button>
+</div>
+
+<!-- FINANCE -->
+<div class="card">
+<div class="title">💰 Finance Settings</div>
+
+<input id="salaryDate" placeholder="Salary Date (1st)">
+<input id="advanceLimit" placeholder="Advance Request Limit">
+
+<button class="btn orange" onclick="saveSettings()">Save Finance</button>
+</div>
+
+<!-- PERMISSIONS -->
+<div class="card">
+<div class="title">👥 Permissions</div>
+
+<div class="switch">
+<span>Allow Payment Requests</span>
+<input type="checkbox" id="payReq" checked>
+</div>
+
+<div class="switch">
+<span>Allow Leave Requests</span>
+<input type="checkbox" id="leaveReq" checked>
+</div>
+
+<div class="switch">
+<span>Allow Tracking</span>
+<input type="checkbox" id="tracking" checked>
+</div>
+
+<div class="switch">
+<span>Force Re-Login Staff</span>
+<input type="checkbox" id="relogin">
+</div>
+
+<button class="btn blue" onclick="saveSettings()">Save Permissions</button>
+</div>
+
+<!-- DATA -->
+<div class="card">
+<div class="title">📦 Backup & Data</div>
+
+<div class="row">
+<button class="btn green" onclick="alert('Excel Export Coming Soon')">Export Excel</button>
+<button class="btn orange" onclick="alert('Backup Coming Soon')">Backup</button>
+</div>
+
+<div class="row" style="margin-top:10px;">
+<button class="btn red" onclick="resetData()">Reset Old Records</button>
+</div>
+
+<div class="small">
+Use carefully. Backup first.
+</div>
+</div>
+
+<!-- SECURITY -->
+<div class="card">
+<div class="title">🔒 Security</div>
+
+<input id="newPass" placeholder="New Admin Password">
+
+<div class="row">
+<button class="btn blue" onclick="changePass()">Change Password</button>
+<button class="btn red" onclick="logoutAll()">Logout All Staff</button>
+</div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="bottomnav">
+<button onclick="location.href='index.html'">🏠<br>Home</button>
+<button onclick="location.href='staff.html'">👥<br>Staff</button>
+<button onclick="location.href='attendance.html'">📋<br>Attend</button>
+<button class="active">⚙️<br>Settings</button>
+</div>
+
+<script>
+/* SAVE LOCAL SETTINGS */
+function saveSettings(){
+
+let data={
+companyName:companyName.value,
+ownerName:ownerName.value,
+phone:phone.value,
+address:address.value,
+startTime:startTime.value,
+lateTime:lateTime.value,
+radius:radius.value,
+salaryDate:salaryDate.value,
+advanceLimit:advanceLimit.value,
+payReq:payReq.checked,
+leaveReq:leaveReq.checked,
+tracking:tracking.checked,
+relogin:relogin.checked
+};
+
+localStorage.setItem("levi_settings",JSON.stringify(data));
+
+alert("✅ Settings Saved");
+}
+
+/* LOAD */
+function loadSettings(){
+
+let data=JSON.parse(localStorage.getItem("levi_settings")||"{}");
+
+companyName.value=data.companyName||"Levi Interiors";
+ownerName.value=data.ownerName||"";
+phone.value=data.phone||"";
+address.value=data.address||"";
+
+startTime.value=data.startTime||"";
+lateTime.value=data.lateTime||"";
+radius.value=data.radius||"";
+
+salaryDate.value=data.salaryDate||"";
+advanceLimit.value=data.advanceLimit||"";
+
+payReq.checked=data.payReq!==false;
+leaveReq.checked=data.leaveReq!==false;
+tracking.checked=data.tracking!==false;
+relogin.checked=data.relogin||false;
+}
+
+/* PASSWORD */
+function changePass(){
+
+let p=newPass.value.trim();
+
+if(!p){
+alert("Enter Password");
+return;
+}
+
+localStorage.setItem("admin_password",p);
+alert("✅ Password Changed");
+newPass.value="";
+}
+
+/* LOGOUT STAFF */
+function logoutAll(){
+
+localStorage.removeItem("user");
+sessionStorage.clear();
+
+alert("✅ All Staff Logout Done");
+}
+
+/* RESET */
+function resetData(){
+
+if(confirm("Delete old local settings?")){
+localStorage.removeItem("levi_settings");
+alert("Reset Done");
+location.reload();
+}
+}
+
+loadSettings();
+</script>
+
+</body>
+</html>
